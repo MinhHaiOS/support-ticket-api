@@ -11,7 +11,7 @@ abstract class BaseService
     /**
      * Execute a callback within a database transaction.
      *
-     * @param callable $callback
+     * @param \Closure $callback
      * @return mixed
      * @throws Throwable
      */
