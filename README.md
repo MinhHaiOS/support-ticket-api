@@ -135,6 +135,15 @@ support-ticket-api/
    - Swagger UI: http://localhost:3000/api/documentation
    - PHPDoc: http://localhost:3000/php-document
    - Health Check: http://localhost:3000/api/health
+   - phpMyAdmin: http://localhost:8080 (user: `laravel`, password: `secret`)
+
+6. **Docker Services Port Mapping**
+   | Service    | Host Port | Container Port | Description          |
+   |------------|-----------|----------------|----------------------|
+   | Nginx      | 3000      | 80             | Web server (API)     |
+   | MySQL      | 3307      | 3306           | Database             |
+   | Redis      | 6380      | 6379           | Cache                |
+   | phpMyAdmin | 8080      | 80             | Database management  |
 
 ### Local Development Setup
 
