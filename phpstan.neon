@@ -10,8 +10,7 @@ parameters:
     # Level 9 is the highest level
     level: 5
 
-    ignoreErrors:
-        - '#Trait .* is used zero times and is not analysed#'
+
 
 #    excludePaths:
 #        - ./*/*/FileToBeExcluded.php

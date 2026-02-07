@@ -1,8 +1,11 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/* | Console Routes */
+
+// Schedule reprocess command every 5 minutes to pick up stuck tickets
+Schedule::command('tickets:reprocess-stuck')->everyFiveMinutes();
+
+// Schedule restore failed tickets command daily to recover any lost ones
+Schedule::command('tickets:restore-failed')->daily();

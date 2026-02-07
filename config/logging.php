@@ -74,10 +74,9 @@ return [
         ],
 
         'failed_tickets' => [
-            'driver' => 'daily',
+            'driver' => 'single',
             'path' => storage_path('logs/failed_tickets.log'),
             'level' => 'debug',
-            'days' => 90,
         ],
 
         'slack' => [
