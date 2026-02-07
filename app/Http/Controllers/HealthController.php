@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\HealthService;
 use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 class HealthController extends Controller
 {
     use ApiResponse;
+
+    public function __construct(private HealthService $healthService)
+    {
+    }
 
     /**
      * Check application health status.
@@ -18,11 +21,7 @@ class HealthController extends Controller
      */
     public function __invoke(): JsonResponse
     {
-        $checks = [
-            'app' => true,
-            'database' => $this->checkDatabase(),
-            'cache' => $this->checkCache(),
-        ];
+        $checks = $this->healthService->checkHealth();
 
         $healthy = !in_array(false, $checks, true);
         $status = $healthy ? 'healthy' : 'degraded';
@@ -32,31 +31,5 @@ class HealthController extends Controller
             'checks' => $checks,
             'timestamp' => now()->toIso8601String(),
         ], '', $healthy ? 200 : 503);
-    }
-
-    /**
-     * Check database connectivity.
-     */
-    private function checkDatabase(): bool
-    {
-        try {
-            DB::connection()->getPdo();
-            return true;
-        } catch (\Exception $e) {
-            return false;
-        }
-    }
-
-    /**
-     * Check cache connectivity.
-     */
-    private function checkCache(): bool
-    {
-        try {
-            Cache::put('health_check', true, 1);
-            return Cache::get('health_check') === true;
-        } catch (\Exception $e) {
-            return false;
-        }
     }
 }

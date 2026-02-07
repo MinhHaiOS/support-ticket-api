@@ -7,10 +7,10 @@ use Illuminate\Support\Facades\Log;
 
 class OpenAIService implements AIServiceInterface
 {
-    public function analyzeTicket(string $title, string $description): array
+    public function analyze(\App\Models\Ticket $ticket): array
     {
         $config = config('ai.openai');
-        $prompt = $this->buildPrompt($title, $description);
+        $prompt = $this->buildPrompt($ticket->title, $ticket->description);
 
         try {
             $response = Http::withHeaders([

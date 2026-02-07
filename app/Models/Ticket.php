@@ -39,4 +39,8 @@ class Ticket extends Model
         'category' => TicketCategory::class ,
         'sentiment' => TicketSentiment::class ,
     ];
+    public function hasAiProcessing(): bool
+    {
+        return $this->category !== null || $this->sentiment !== null;
+    }
 }

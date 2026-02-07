@@ -15,11 +15,11 @@ class AIManager implements AIServiceInterface
         $this->mockAIService = $mockAIService;
     }
 
-    public function analyzeTicket(string $title, string $description): array
+    public function analyze(\App\Models\Ticket $ticket): array
     {
         if ($this->openAIService->isAvailable()) {
             try {
-                return $this->openAIService->analyzeTicket($title, $description);
+                return $this->openAIService->analyze($ticket);
             } catch (\Throwable $e) {
                 Log::warning('OpenAI failed, falling back to MockAI', [
                     'error' => $e->getMessage(),
@@ -27,7 +27,7 @@ class AIManager implements AIServiceInterface
             }
         }
 
-        return $this->mockAIService->analyzeTicket($title, $description);
+        return $this->mockAIService->analyze($ticket);
     }
 
     public function isAvailable(): bool

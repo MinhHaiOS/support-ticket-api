@@ -11,9 +11,9 @@ class MockAIService implements AIServiceInterface
      * Analyze the ticket using simulated AI logic.
      * This provides realistic, deterministic responses based on ticket content.
      */
-    public function analyzeTicket(string $title, string $description): array
+    public function analyze(\App\Models\Ticket $ticket): array
     {
-        $combinedText = strtolower($title . ' ' . $description);
+        $combinedText = strtolower($ticket->title . ' ' . $ticket->description);
 
         $category = $this->detectCategory($combinedText);
         $sentiment = $this->detectSentiment($combinedText);
@@ -22,7 +22,7 @@ class MockAIService implements AIServiceInterface
             'category' => $category,
             'sentiment' => $sentiment,
             'urgency' => $this->detectUrgency($combinedText),
-            'suggested_reply' => $this->generateReply($title, $category, $sentiment),
+            'suggested_reply' => $this->generateReply($ticket->title, $category, $sentiment),
         ];
     }
 

@@ -46,10 +46,7 @@ class TicketService extends BaseService
         }
 
         try {
-            $analysis = $this->aiService->analyzeTicket(
-                $ticket->title,
-                $ticket->description
-            );
+            $analysis = $this->aiService->analyze($ticket);
 
             return $this->ticketRepo->update($ticketId, [
                 'category' => $analysis['category'],
@@ -88,6 +85,25 @@ class TicketService extends BaseService
         $ticket = $this->ticketRepo->find($id);
         return $ticket instanceof Ticket ? $ticket : null;
     }
+
+    /**
+     * Get a ticket by ID or throw an exception.
+     *
+     * @param int $id
+     * @return Ticket
+     * @throws \App\Exceptions\TicketNotFoundException
+     */
+    public function getTicketOrFail(int $id): Ticket
+    {
+        $ticket = $this->ticketRepo->find($id);
+
+        if (!$ticket instanceof Ticket) {
+            throw new \App\Exceptions\TicketNotFoundException("Ticket not found with ID: {$id}");
+        }
+
+        return $ticket;
+    }
+
 
     /**
      * Update a ticket's status.
