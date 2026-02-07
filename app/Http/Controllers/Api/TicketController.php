@@ -38,7 +38,8 @@ class TicketController extends Controller
      */
     public function __construct(
         private readonly TicketService $ticketService,
-    ) {}
+    ) {
+    }
 
     /**
      * Create a new support ticket.

@@ -5,7 +5,7 @@ namespace App\Services;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
-class HealthService
+class HealthService extends BaseService
 {
     /**
      * Check application health status.
@@ -30,7 +30,8 @@ class HealthService
             DB::connection()->getPdo();
 
             return true;
-        } catch (\Throwable $e) {
+        }
+        catch (\Throwable $e) {
             return false;
         }
     }
@@ -44,7 +45,8 @@ class HealthService
             Cache::put('health_check', true, 1);
 
             return Cache::get('health_check') === true;
-        } catch (\Throwable $e) {
+        }
+        catch (\Throwable $e) {
             return false;
         }
     }

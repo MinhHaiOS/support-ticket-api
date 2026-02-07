@@ -45,9 +45,9 @@ class ReliabilityTest extends TestCase
         // 1. Create a dummy log file content matching the format expected by the command
         $logPath = storage_path('logs/failed_tickets.log');
         // The command looks for "Failed to create ticket" and then JSON content
-        $logEntry = '[2024-01-01 00:00:00] local.ERROR: Failed to create ticket '.
+        $logEntry = '[2024-01-01 00:00:00] local.ERROR: Failed to create ticket ' .
             '{"data":{"title":"Restored Ticket","description":"From Log"},"error":"Test Error"} []';
-        File::put($logPath, $logEntry.PHP_EOL);
+        File::put($logPath, $logEntry . PHP_EOL);
 
         // 2. Run the command
         Artisan::call('tickets:restore');

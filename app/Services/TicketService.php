@@ -10,7 +10,9 @@ use Illuminate\Support\Facades\Log;
 
 class TicketService extends BaseService
 {
-    public function __construct(private TicketRepositoryInterface $ticketRepo, private AIServiceInterface $aiService) {}
+    public function __construct(private TicketRepositoryInterface $ticketRepo, private AIServiceInterface $aiService)
+    {
+    }
 
     /**
      * Create a new ticket and dispatch AI enrichment.

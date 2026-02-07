@@ -13,7 +13,7 @@ class MockAIService implements AIServiceInterface
      */
     public function analyze(\App\Models\Ticket $ticket): array
     {
-        $combinedText = strtolower($ticket->title.' '.$ticket->description);
+        $combinedText = strtolower($ticket->title . ' ' . $ticket->description);
 
         $category = $this->detectCategory($combinedText);
         $sentiment = $this->detectSentiment($combinedText);
@@ -103,6 +103,6 @@ class MockAIService implements AIServiceInterface
             ?? '';
         $closing = $templates['closing'] ?? '';
 
-        return $greeting.$empathy.$action.$closing;
+        return $greeting . $empathy . $action . $closing;
     }
 }

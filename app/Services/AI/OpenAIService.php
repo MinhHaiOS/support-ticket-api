@@ -14,9 +14,9 @@ class OpenAIService implements AIServiceInterface
 
         try {
             $response = Http::withHeaders([
-                'Authorization' => 'Bearer '.$config['api_key'],
+                'Authorization' => 'Bearer ' . $config['api_key'],
                 'Content-Type' => 'application/json',
-            ])->timeout($config['timeout'])->post($config['base_url'].'/chat/completions', [
+            ])->timeout($config['timeout'])->post($config['base_url'] . '/chat/completions', [
                 'model' => $config['model'],
                 'messages' => [
                     ['role' => 'system', 'content' => config('ai.prompts.system')],

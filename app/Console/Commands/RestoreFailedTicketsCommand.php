@@ -22,7 +22,7 @@ class RestoreFailedTicketsCommand extends Command
         }
 
         // Rename log file to prevent race conditions
-        $processingLogPath = storage_path('logs/failed_tickets_processing_'.time().'.log');
+        $processingLogPath = storage_path('logs/failed_tickets_processing_' . time() . '.log');
         File::move($logPath, $processingLogPath);
 
         $logContent = File::get($processingLogPath);
@@ -47,9 +47,9 @@ class RestoreFailedTicketsCommand extends Command
                         try {
                             $ticketService->createTicket($context['data']);
                             $restoredCount++;
-                            $this->info('Restored ticket: '.($context['data']['title'] ?? 'Unknown'));
+                            $this->info('Restored ticket: ' . ($context['data']['title'] ?? 'Unknown'));
                         } catch (\Throwable $e) {
-                            $this->error('Failed to restore ticket: '.$e->getMessage());
+                            $this->error('Failed to restore ticket: ' . $e->getMessage());
                             // Log back to failed_tickets.log ??
                             // Creating a new log entry will happen automatically via TicketService catch block!
                             // So we don't need to manually re-log, just let it fail.
