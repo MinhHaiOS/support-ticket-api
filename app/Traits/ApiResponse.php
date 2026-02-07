@@ -8,11 +8,6 @@ trait ApiResponse
 {
     /**
      * Return a success JSON response.
-     *
-     * @param mixed $data
-     * @param string $message
-     * @param int $code
-     * @return JsonResponse
      */
     protected function successResponse(mixed $data, string $message = 'Success', int $code = 200): JsonResponse
     {
@@ -25,11 +20,6 @@ trait ApiResponse
 
     /**
      * Return an error JSON response.
-     *
-     * @param string $message
-     * @param int $code
-     * @param mixed $errors
-     * @return JsonResponse
      */
     protected function errorResponse(string $message, int $code, mixed $errors = null): JsonResponse
     {
@@ -38,7 +28,7 @@ trait ApiResponse
             'message' => $message,
         ];
 
-        if (!is_null($errors)) {
+        if (! is_null($errors)) {
             $response['errors'] = $errors;
         }
 

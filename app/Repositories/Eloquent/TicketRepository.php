@@ -10,11 +10,9 @@ class TicketRepository extends BaseRepository implements TicketRepositoryInterfa
 {
     /**
      * Helper to get the model instance.
-     *
-     * @return Model
      */
     public function getModel(): Model
     {
-        return new Ticket();
+        return new Ticket;
     }
 }

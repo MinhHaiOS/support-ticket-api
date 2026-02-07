@@ -23,6 +23,7 @@ class ReprocessStuckTicketsCommand extends Command
 
         if ($count === 0) {
             $this->info('No stuck tickets found.');
+
             return Command::SUCCESS;
         }
 
@@ -34,6 +35,7 @@ class ReprocessStuckTicketsCommand extends Command
         }
 
         $this->info('All enrichment jobs dispatched.');
+
         return Command::SUCCESS;
     }
 }

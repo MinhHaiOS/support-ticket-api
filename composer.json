@@ -63,10 +63,10 @@
             "pint"
         ],
         "sniff": [
-            "phpcs --standard=PSR12 app config routes tests"
+            "phpcs"
         ],
         "fix": [
-            "phpcbf --standard=PSR12 app config routes tests"
+            "phpcbf"
         ],
         "analyse": [
             "phpstan analyse"

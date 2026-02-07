@@ -7,15 +7,12 @@ interface AIServiceInterface
     /**
      * Analyze the ticket and return classification data.
      *
-     * @param \App\Models\Ticket $ticket
      * @return array{category: string, sentiment: string, urgency: string, suggested_reply: string}
      */
     public function analyze(\App\Models\Ticket $ticket): array;
 
     /**
      * Check if the AI service is available.
-     *
-     * @return bool
      */
     public function isAvailable(): bool;
 }

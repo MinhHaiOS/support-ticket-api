@@ -12,12 +12,8 @@ class EnrichTicketJob implements ShouldQueue
 
     /**
      * Create a new job instance.
-     *
-     * @param int $ticketId
      */
-    public function __construct(public int $ticketId)
-    {
-    }
+    public function __construct(public int $ticketId) {}
 
     /**
      * Execute the job by calling the enrich command.

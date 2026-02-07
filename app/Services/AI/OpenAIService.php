@@ -14,9 +14,9 @@ class OpenAIService implements AIServiceInterface
 
         try {
             $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . $config['api_key'],
+                'Authorization' => 'Bearer '.$config['api_key'],
                 'Content-Type' => 'application/json',
-            ])->timeout($config['timeout'])->post($config['base_url'] . '/chat/completions', [
+            ])->timeout($config['timeout'])->post($config['base_url'].'/chat/completions', [
                 'model' => $config['model'],
                 'messages' => [
                     ['role' => 'system', 'content' => config('ai.prompts.system')],
@@ -27,6 +27,7 @@ class OpenAIService implements AIServiceInterface
 
             if ($response->successful()) {
                 $content = $response->json('choices.0.message.content');
+
                 return $this->parseResponse($content);
             }
 
@@ -45,12 +46,13 @@ class OpenAIService implements AIServiceInterface
 
     public function isAvailable(): bool
     {
-        return !empty(config('ai.openai.api_key'));
+        return ! empty(config('ai.openai.api_key'));
     }
 
     private function buildPrompt(string $title, string $description): string
     {
         $template = config('ai.prompts.user');
+
         return str_replace(
             ['{title}', '{description}'],
             [$title, $description],
@@ -62,7 +64,7 @@ class OpenAIService implements AIServiceInterface
     {
         $decoded = json_decode($content, true);
 
-        if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
+        if (json_last_error() !== JSON_ERROR_NONE || ! is_array($decoded)) {
             throw new \RuntimeException('Invalid JSON response from OpenAI');
         }
 

@@ -13,7 +13,7 @@ class EnrichTicketCommand extends Command
 
     public function handle(TicketService $ticketService): int
     {
-        $ticketId = (int)$this->argument('ticketId');
+        $ticketId = (int) $this->argument('ticketId');
 
         $this->info("Enriching ticket #{$ticketId}...");
 
@@ -21,10 +21,12 @@ class EnrichTicketCommand extends Command
 
         if ($success) {
             $this->info("Ticket #{$ticketId} enriched successfully.");
+
             return Command::SUCCESS;
         }
 
         $this->error("Failed to enrich ticket #{$ticketId}. Check the failed_tickets log.");
+
         return Command::FAILURE;
     }
 }

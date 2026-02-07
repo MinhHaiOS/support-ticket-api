@@ -10,20 +10,16 @@ class HealthController extends Controller
 {
     use ApiResponse;
 
-    public function __construct(private HealthService $healthService)
-    {
-    }
+    public function __construct(private HealthService $healthService) {}
 
     /**
      * Check application health status.
-     *
-     * @return JsonResponse
      */
     public function __invoke(): JsonResponse
     {
         $checks = $this->healthService->checkHealth();
 
-        $healthy = !in_array(false, $checks, true);
+        $healthy = ! in_array(false, $checks, true);
         $status = $healthy ? 'healthy' : 'degraded';
 
         return $this->successResponse([

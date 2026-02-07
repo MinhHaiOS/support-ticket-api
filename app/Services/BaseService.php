@@ -11,8 +11,6 @@ abstract class BaseService
     /**
      * Execute a callback within a database transaction.
      *
-     * @param \Closure $callback
-     * @return mixed
      * @throws Throwable
      */
     protected function transaction(\Closure $callback): mixed
@@ -23,9 +21,7 @@ abstract class BaseService
     /**
      * Log an error message.
      *
-     * @param string $message
-     * @param array<string, mixed> $context
-     * @return void
+     * @param  array<string, mixed>  $context
      */
     protected function logError(string $message, array $context = []): void
     {
@@ -35,9 +31,7 @@ abstract class BaseService
     /**
      * Log an info message.
      *
-     * @param string $message
-     * @param array<string, mixed> $context
-     * @return void
+     * @param  array<string, mixed>  $context
      */
     protected function logInfo(string $message, array $context = []): void
     {

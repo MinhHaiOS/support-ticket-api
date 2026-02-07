@@ -10,15 +10,13 @@ abstract class BaseRepository implements BaseRepositoryInterface
 {
     /**
      * Helper to get the model instance.
-     *
-     * @return Model
      */
     abstract public function getModel(): Model;
 
     /**
      * Get all models.
      *
-     * @param array<string> $columns
+     * @param  array<string>  $columns
      * @return Collection<int, Model>
      */
     public function all(array $columns = ['*']): Collection
@@ -29,9 +27,7 @@ abstract class BaseRepository implements BaseRepositoryInterface
     /**
      * Find a model by its primary key.
      *
-     * @param int|string $id
-     * @param array<string> $columns
-     * @return Model|null
+     * @param  array<string>  $columns
      */
     public function find(int|string $id, array $columns = ['*']): ?Model
     {
@@ -41,8 +37,7 @@ abstract class BaseRepository implements BaseRepositoryInterface
     /**
      * Create a new model instance.
      *
-     * @param array<string, mixed> $attributes
-     * @return Model
+     * @param  array<string, mixed>  $attributes
      */
     public function create(array $attributes): Model
     {
@@ -52,9 +47,7 @@ abstract class BaseRepository implements BaseRepositoryInterface
     /**
      * Update the model instance.
      *
-     * @param int|string $id
-     * @param array<string, mixed> $attributes
-     * @return bool
+     * @param  array<string, mixed>  $attributes
      */
     public function update(int|string $id, array $attributes): bool
     {
@@ -69,9 +62,6 @@ abstract class BaseRepository implements BaseRepositoryInterface
 
     /**
      * Delete the model instance.
-     *
-     * @param int|string $id
-     * @return bool
      */
     public function delete(int|string $id): bool
     {

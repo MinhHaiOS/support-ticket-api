@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Log;
 class AIManager implements AIServiceInterface
 {
     private OpenAIService $openAIService;
+
     private MockAIService $mockAIService;
 
     public function __construct(OpenAIService $openAIService, MockAIService $mockAIService)

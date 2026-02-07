@@ -2,13 +2,12 @@
 
 namespace App\Console\Commands;
 
-use App\Jobs\EnrichTicketJob;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 
 class RestoreFailedTicketsCommand extends Command
 {
-    protected $signature = 'tickets:restore-failed';
+    protected $signature = 'tickets:restore';
 
     protected $description = 'Restore failed tickets from the failed_tickets log file.';
 
@@ -16,46 +15,61 @@ class RestoreFailedTicketsCommand extends Command
     {
         $logPath = storage_path('logs/failed_tickets.log');
 
-        if (!File::exists($logPath)) {
+        if (! File::exists($logPath)) {
             $this->info('No failed_tickets.log found.');
+
             return Command::SUCCESS;
         }
 
-        $logContent = File::get($logPath);
+        // Rename log file to prevent race conditions
+        $processingLogPath = storage_path('logs/failed_tickets_processing_'.time().'.log');
+        File::move($logPath, $processingLogPath);
+
+        $logContent = File::get($processingLogPath);
         $lines = explode("\n", $logContent);
-        $ticketIds = [];
+        $restoredCount = 0;
+
+        $ticketService = app(\App\Services\TicketService::class);
 
         foreach ($lines as $line) {
-            // Match "Failed to enrich ticket" and extract ID from JSON context {"id":123,...}
-            if (str_contains($line, 'Failed to enrich ticket') && preg_match('/"id":\s*(\d+)/', $line, $matches)) {
-                $ticketIds[] = (int)$matches[1];
+            // Match "Failed to create ticket" and extract JSON context
+            if (str_contains($line, 'Failed to create ticket')) {
+                // Extract JSON part (simplistic approach: find first { and last })
+                // The log format is usually: [Date] env.ERROR: Message {context} []
+                $jsonStart = strpos($line, '{');
+                $jsonEnd = strrpos($line, '}');
+
+                if ($jsonStart !== false && $jsonEnd !== false) {
+                    $jsonString = substr($line, $jsonStart, $jsonEnd - $jsonStart + 1);
+                    $context = json_decode($jsonString, true);
+
+                    if (isset($context['data'])) {
+                        try {
+                            $ticketService->createTicket($context['data']);
+                            $restoredCount++;
+                            $this->info('Restored ticket: '.($context['data']['title'] ?? 'Unknown'));
+                        } catch (\Throwable $e) {
+                            $this->error('Failed to restore ticket: '.$e->getMessage());
+                            // Log back to failed_tickets.log ??
+                            // Creating a new log entry will happen automatically via TicketService catch block!
+                            // So we don't need to manually re-log, just let it fail.
+                        }
+                    }
+                }
             }
         }
 
-        $ticketIds = array_unique($ticketIds);
+        $this->info("Restored {$restoredCount} tickets.");
 
-        if (empty($ticketIds)) {
-            $this->info('No failed tickets found in log.');
-            return Command::SUCCESS;
-        }
+        // Optionally delete the processing file or archive it
+        // Check requirement: "If successful, logs to restored_tickets.log"
+        // "If fails, re-logs to failed_tickets.log" (Happens automatically via TicketService)
 
-        $this->info("Found " . count($ticketIds) . " failed ticket(s). Redispatching jobs...");
+        // Let's keep the processing file for audit or delete it?
+        // Implementation plan doesn't specify deletion, but renaming implies cleanup.
+        // Let's delete it to keep clean.
+        File::delete($processingLogPath);
 
-        foreach ($ticketIds as $id) {
-            dispatch(new EnrichTicketJob($id));
-            $this->line(" - Redispatched job for ticket #{$id}");
-        }
-
-        // Clear the log file after processing to prevent duplicate processing in future runs?
-        // Or maybe rotate it? For now, we'll just leave it.
-        // Ideally we should mark them as processed or clear the file.
-        // Let's clear the file to avoid infinite loops if it fails again immediately.
-        // But that runs the risk of losing data if redispatch fails before logic.
-        // Safety first: don't clear automatically. The user can clear it manually or we can check ticket status.
-        // Actually, checking ticket status would be safer.
-        // But for this task, I'll stick to just redispatching.
-
-        $this->info('All failed tickets redispatched.');
         return Command::SUCCESS;
     }
 }

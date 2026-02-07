@@ -34,12 +34,11 @@ class TicketController extends Controller
     /**
      * Create a new controller instance.
      *
-     * @param TicketService $ticketService The ticket service
+     * @param  TicketService  $ticketService  The ticket service
      */
     public function __construct(
         private readonly TicketService $ticketService,
-    ) {
-    }
+    ) {}
 
     /**
      * Create a new support ticket.

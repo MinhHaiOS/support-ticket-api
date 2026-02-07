@@ -10,38 +10,41 @@ use Illuminate\Support\Facades\Log;
 
 class TicketService extends BaseService
 {
-    public function __construct(private TicketRepositoryInterface $ticketRepo, private AIServiceInterface $aiService)
-    {
-    }
+    public function __construct(private TicketRepositoryInterface $ticketRepo, private AIServiceInterface $aiService) {}
 
     /**
      * Create a new ticket and dispatch AI enrichment.
      *
-     * @param array{title: string, description: string} $data
-     * @return Ticket
+     * @param  array{title: string, description: string}  $data
      */
     public function createTicket(array $data): Ticket
     {
-        /** @var Ticket $ticket */
-        $ticket = $this->ticketRepo->create($data);
+        try {
+            /** @var Ticket $ticket */
+            $ticket = $this->ticketRepo->create($data);
 
-        dispatch(new \App\Jobs\EnrichTicketJob($ticket->id));
+            dispatch(new \App\Jobs\EnrichTicketJob($ticket->id));
 
-        return $ticket;
+            return $ticket;
+        } catch (\Throwable $e) {
+            Log::channel('failed_tickets')->error('Failed to create ticket', [
+                'data' => $data,
+                'error' => $e->getMessage(),
+            ]);
+            throw $e;
+        }
     }
 
     /**
      * Enrich a ticket with AI-generated data.
-     *
-     * @param int $ticketId
-     * @return bool
      */
     public function enrichTicket(int $ticketId): bool
     {
         $ticket = $this->ticketRepo->find($ticketId);
 
-        if (!$ticket || !$ticket instanceof Ticket) {
+        if (! $ticket || ! $ticket instanceof Ticket) {
             Log::channel('failed_tickets')->error('Ticket not found', ['id' => $ticketId]);
+
             return false;
         }
 
@@ -59,6 +62,7 @@ class TicketService extends BaseService
                 'id' => $ticketId,
                 'error' => $e->getMessage(),
             ]);
+
             return false;
         }
     }
@@ -76,41 +80,34 @@ class TicketService extends BaseService
 
     /**
      * Get a ticket by ID.
-     *
-     * @param int $id
-     * @return Ticket|null
      */
     public function getTicketById(int $id): ?Ticket
     {
         $ticket = $this->ticketRepo->find($id);
+
         return $ticket instanceof Ticket ? $ticket : null;
     }
 
     /**
      * Get a ticket by ID or throw an exception.
      *
-     * @param int $id
-     * @return Ticket
      * @throws \App\Exceptions\TicketNotFoundException
      */
     public function getTicketOrFail(int $id): Ticket
     {
-        $ticket = $this->ticketRepo->find($id);
+        return \Illuminate\Support\Facades\Cache::remember("ticket.{$id}", 3600, function () use ($id) {
+            $ticket = $this->ticketRepo->find($id);
 
-        if (!$ticket instanceof Ticket) {
-            throw new \App\Exceptions\TicketNotFoundException("Ticket not found with ID: {$id}");
-        }
+            if (! $ticket instanceof Ticket) {
+                throw new \App\Exceptions\TicketNotFoundException("Ticket not found with ID: {$id}");
+            }
 
-        return $ticket;
+            return $ticket;
+        });
     }
-
 
     /**
      * Update a ticket's status.
-     *
-     * @param int $id
-     * @param string $status
-     * @return bool
      */
     public function updateStatus(int $id, string $status): bool
     {

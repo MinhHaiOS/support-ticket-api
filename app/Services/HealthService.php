@@ -28,6 +28,7 @@ class HealthService
     {
         try {
             DB::connection()->getPdo();
+
             return true;
         } catch (\Throwable $e) {
             return false;
@@ -41,6 +42,7 @@ class HealthService
     {
         try {
             Cache::put('health_check', true, 1);
+
             return Cache::get('health_check') === true;
         } catch (\Throwable $e) {
             return false;

@@ -35,10 +35,11 @@ class Ticket extends Model
     ];
 
     protected $casts = [
-        'status' => TicketStatus::class ,
-        'category' => TicketCategory::class ,
-        'sentiment' => TicketSentiment::class ,
+        'status' => TicketStatus::class,
+        'category' => TicketCategory::class,
+        'sentiment' => TicketSentiment::class,
     ];
+
     public function hasAiProcessing(): bool
     {
         return $this->category !== null || $this->sentiment !== null;

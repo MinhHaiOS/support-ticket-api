@@ -16,7 +16,7 @@ class AssignRequestId
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $requestId = (string)Str::uuid();
+        $requestId = (string) Str::uuid();
 
         $request->headers->set('X-Request-ID', $requestId);
 
