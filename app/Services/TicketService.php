@@ -57,8 +57,7 @@ class TicketService extends BaseService
                 'urgency' => $analysis['urgency'],
                 'suggested_reply' => $analysis['suggested_reply'],
             ]);
-        }
-        catch (\Throwable $e) {
+        } catch (\Throwable $e) {
             Log::channel('failed_tickets')->error('Failed to enrich ticket', [
                 'id' => $ticketId,
                 'error' => $e->getMessage(),

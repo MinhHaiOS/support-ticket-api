@@ -1,8 +1,5 @@
 <?php
 
-use App\Enums\TicketCategory;
-use App\Enums\TicketSentiment;
-
 return [
 
     /*
@@ -47,7 +44,7 @@ Analyze the ticket and respond with a valid JSON object containing exactly these
 - urgency: One of "Low", "Medium", "High"
 - suggested_reply: A professional, empathetic response the support agent could send
 
-IMPORTANT: Respond ONLY with valid JSON. No markdown formatting, no code blocks, no extra text before or after the JSON.
+IMPORTANT: Respond ONLY with valid JSON. No markdown, no code blocks, no extra text.
 PROMPT,
 
         'user' => "Ticket Title: {title}\n\nTicket Description: {description}",
@@ -58,21 +55,22 @@ PROMPT,
      | Category Detection Keywords (for Mock AI)
      |--------------------------------------------------------------------------
      |
-     | Maps keywords to TicketCategory enum cases for detection.
+     | Maps keywords to category values for detection.
+     | Keys must match TicketCategory enum values.
      |
      */
 
     'category_keywords' => [
-        TicketCategory::TECHNICAL->value => [
+        'Technical Issue' => [
             'error', 'bug', 'crash', 'not working', 'broken', 'issue', 'problem', 'fail',
         ],
-        TicketCategory::BILLING->value => [
+        'Billing' => [
             'invoice', 'payment', 'charge', 'refund', 'subscription', 'billing', 'price', 'cost',
         ],
-        TicketCategory::FEATURE->value => [
+        'Feature Request' => [
             'feature', 'suggest', 'would be nice', 'add', 'request', 'enhancement', 'improve',
         ],
-        TicketCategory::GENERAL->value => [
+        'General Inquiry' => [
             'how to', 'question', 'help', 'information', 'wondering', 'know',
         ],
     ],
@@ -81,13 +79,16 @@ PROMPT,
      |--------------------------------------------------------------------------
      | Sentiment Detection Keywords (for Mock AI)
      |--------------------------------------------------------------------------
+     |
+     | Keys must match TicketSentiment enum values.
+     |
      */
 
     'sentiment_keywords' => [
-        TicketSentiment::NEGATIVE->value => [
+        'Negative' => [
             'angry', 'frustrated', 'terrible', 'awful', 'worst', 'hate', 'unacceptable', 'disappointed',
         ],
-        TicketSentiment::POSITIVE->value => [
+        'Positive' => [
             'thanks', 'great', 'love', 'excellent', 'amazing', 'happy', 'pleased', 'wonderful',
         ],
     ],
@@ -112,16 +113,16 @@ PROMPT,
     'reply_templates' => [
         'greeting' => 'Thank you for contacting our support team regarding "{title}".',
         'empathy' => [
-            TicketSentiment::NEGATIVE->value => ' We sincerely apologize for any inconvenience.',
-            TicketSentiment::POSITIVE->value => ' We appreciate your positive feedback!',
-            TicketSentiment::NEUTRAL->value => '',
+            'Negative' => ' We sincerely apologize for any inconvenience.',
+            'Positive' => ' We appreciate your positive feedback!',
+            'Neutral' => '',
         ],
         'action' => [
-            TicketCategory::TECHNICAL->value => ' Our technical team is reviewing your issue.',
-            TicketCategory::BILLING->value => ' Our billing department will respond within 24 hours.',
-            TicketCategory::FEATURE->value => " We've logged your suggestion for our product team.",
-            TicketCategory::GENERAL->value => " We'll get back to you with the information you need.",
-            TicketCategory::OTHER->value => " We're looking into your request.",
+            'Technical Issue' => ' Our technical team is reviewing your issue.',
+            'Billing' => ' Our billing department will respond within 24 hours.',
+            'Feature Request' => " We've logged your suggestion for our product team.",
+            'General Inquiry' => " We'll get back to you with the information you need.",
+            'Other' => " We're looking into your request.",
         ],
         'closing' => ' Best regards, Support Team',
     ],

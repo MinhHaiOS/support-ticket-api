@@ -2,9 +2,6 @@
 
 namespace App\Services\AI;
 
-use App\Enums\TicketCategory;
-use App\Enums\TicketSentiment;
-
 class MockAIService implements AIServiceInterface
 {
     /**
@@ -43,14 +40,14 @@ class MockAIService implements AIServiceInterface
             }
         }
 
-        return TicketCategory::OTHER->value;
+        return 'Other';
     }
 
     private function detectSentiment(string $text): string
     {
         $sentimentKeywords = config('ai.sentiment_keywords', []);
-        $negativeKeywords = $sentimentKeywords[TicketSentiment::NEGATIVE->value] ?? [];
-        $positiveKeywords = $sentimentKeywords[TicketSentiment::POSITIVE->value] ?? [];
+        $negativeKeywords = $sentimentKeywords['Negative'] ?? [];
+        $positiveKeywords = $sentimentKeywords['Positive'] ?? [];
 
         $negativeCount = 0;
         $positiveCount = 0;
@@ -68,13 +65,13 @@ class MockAIService implements AIServiceInterface
         }
 
         if ($negativeCount > $positiveCount) {
-            return TicketSentiment::NEGATIVE->value;
+            return 'Negative';
         }
         if ($positiveCount > $negativeCount) {
-            return TicketSentiment::POSITIVE->value;
+            return 'Positive';
         }
 
-        return TicketSentiment::NEUTRAL->value;
+        return 'Neutral';
     }
 
     private function detectUrgency(string $text): string
@@ -98,9 +95,7 @@ class MockAIService implements AIServiceInterface
 
         $greeting = str_replace('{title}', $title, $templates['greeting'] ?? '');
         $empathy = $templates['empathy'][$sentiment] ?? '';
-        $action = $templates['action'][$category]
-            ?? $templates['action'][TicketCategory::OTHER->value]
-            ?? '';
+        $action = $templates['action'][$category] ?? $templates['action']['Other'] ?? '';
         $closing = $templates['closing'] ?? '';
 
         return $greeting . $empathy . $action . $closing;
