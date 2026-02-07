@@ -5,15 +5,31 @@ namespace App\Services\AI;
 use App\Enums\TicketCategory;
 use App\Enums\TicketSentiment;
 
+/**
+ * Mock AI Service for ticket analysis.
+ *
+ * This service provides simulated AI responses for development and testing,
+ * or as a fallback when the OpenAI service is unavailable (rate limits, errors).
+ * Uses keyword detection and template-based response generation.
+ *
+ * @author Support Ticket System
+ *
+ * @since 1.0.0
+ */
 class MockAIService implements AIServiceInterface
 {
     /**
-     * Analyze the ticket using simulated AI logic.
-     * This provides realistic, deterministic responses based on ticket content.
+     * Analyze the ticket data using simulated AI logic.
+     *
+     * Provides realistic, deterministic responses based on ticket content
+     * using keyword detection for category and sentiment analysis.
+     *
+     * @param  array{title: string, description: string}  $ticketData  The ticket data to analyze
+     * @return array{category: string, sentiment: string, urgency: string, suggested_reply: string}
      */
-    public function analyze(\App\Models\Ticket $ticket): array
+    public function analyze(array $ticketData): array
     {
-        $combinedText = strtolower($ticket->title . ' ' . $ticket->description);
+        $combinedText = strtolower($ticketData['title'] . ' ' . $ticketData['description']);
 
         $category = $this->detectCategory($combinedText);
         $sentiment = $this->detectSentiment($combinedText);
@@ -22,15 +38,26 @@ class MockAIService implements AIServiceInterface
             'category' => $category,
             'sentiment' => $sentiment,
             'urgency' => $this->detectUrgency($combinedText),
-            'suggested_reply' => $this->generateReply($ticket->title, $category, $sentiment),
+            'suggested_reply' => $this->generateReply($ticketData['title'], $category, $sentiment),
         ];
     }
 
+    /**
+     * Check if the mock service is available.
+     *
+     * @return bool Always returns true as mock service is always available
+     */
     public function isAvailable(): bool
     {
         return true;
     }
 
+    /**
+     * Detect the category based on keyword matching.
+     *
+     * @param  string  $text  Combined title and description text
+     * @return string The detected category value
+     */
     private function detectCategory(string $text): string
     {
         $categoryKeywords = config('ai.category_keywords', []);

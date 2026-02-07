@@ -1,59 +1,476 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Smart Support Ticket System API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel-based backend API for a Smart Support Ticket System with AI Agent integration. The AI agent automatically categorizes tickets, analyzes sentiment, and drafts suggested replies.
 
-## About Laravel
+## Table of Contents
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Setup Instructions](#setup-instructions)
+  - [Docker Setup (Recommended)](#docker-setup-recommended)
+  - [Local Development Setup](#local-development-setup)
+- [API Documentation](#api-documentation)
+- [API Usage](#api-usage)
+- [AI Integration](#ai-integration)
+  - [Prompt Strategy](#prompt-strategy)
+  - [AI Providers](#ai-providers)
+- [Architecture](#architecture)
+- [Testing](#testing)
+- [Code Quality](#code-quality)
+- [Configuration](#configuration)
+- [Troubleshooting](#troubleshooting)
+- [Contributing](#contributing)
+- [License](#license)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Ticket Management**: Create and retrieve support tickets via REST API
+- **AI-Powered Analysis**: Automatic categorization, sentiment analysis, and reply suggestions
+- **Asynchronous Processing**: AI enrichment via queue jobs for better performance
+- **Caching**: Redis-based caching with file fallback for ticket retrieval
+- **Rate Limiting**: Protect API from abuse with configurable rate limits
+- **Reliability**: Failed ticket recovery system ensures no data loss
+- **Health Monitoring**: Built-in health check endpoint
 
-## Learning Laravel
+## Tech Stack
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- **Framework**: Laravel 12.x
+- **Language**: PHP 8.2+
+- **Database**: SQLite (development) / MySQL (production)
+- **Cache**: Redis (primary) / File (fallback)
+- **Queue**: Database driver
+- **AI Provider**: OpenAI-compatible interface with Mock fallback
+- **Documentation**: Swagger/OpenAPI, PHPDoc
+- **Testing**: PHPUnit
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Project Structure
 
-## Laravel Sponsors
+```
+support-ticket-api/
+├── app/
+│   ├── Console/Commands/         # Artisan commands
+│   │   ├── EnrichTicketCommand.php
+│   │   ├── ReprocessStuckTicketsCommand.php
+│   │   └── RestoreFailedTicketsCommand.php
+│   ├── Enums/                    # PHP 8.1 Backed Enums
+│   │   ├── TicketCategory.php
+│   │   ├── TicketSentiment.php
+│   │   └── TicketStatus.php
+│   ├── Exceptions/               # Custom exceptions
+│   │   └── TicketNotFoundException.php
+│   ├── Http/
+│   │   ├── Controllers/Api/      # API controllers
+│   │   ├── Middleware/           # Custom middleware
+│   │   ├── Requests/             # Form request validation
+│   │   └── Resources/            # API resources
+│   ├── Jobs/                     # Queue jobs
+│   │   └── EnrichTicketJob.php
+│   ├── Models/                   # Eloquent models
+│   │   └── Ticket.php
+│   ├── Repositories/             # Repository pattern
+│   │   ├── Contracts/            # Interfaces
+│   │   └── Eloquent/             # Implementations
+│   ├── Services/                 # Business logic
+│   │   ├── AI/                   # AI services
+│   │   │   ├── AIServiceInterface.php
+│   │   │   ├── AIManager.php
+│   │   │   ├── MockAIService.php
+│   │   │   └── OpenAIService.php
+│   │   ├── BaseService.php
+│   │   ├── HealthService.php
+│   │   └── TicketService.php
+│   └── Traits/                   # Reusable traits
+│       └── ApiResponse.php
+├── config/
+│   └── ai.php                    # AI configuration
+├── database/
+│   ├── migrations/               # Database migrations
+│   └── factories/                # Model factories
+├── docker/                       # Docker configuration
+├── routes/
+│   ├── api.php                   # API routes
+│   └── web.php                   # Web routes
+├── storage/
+│   └── api-docs/                 # Generated Swagger docs (gitignored)
+├── tests/
+│   ├── Feature/                  # Feature tests
+│   └── Unit/                     # Unit tests
+├── tools/                        # Dev tools - gitignored, download separately
+│   └── phpDocumentor.phar        # PHPDoc generator (download from phpdoc.org)
+├── Database.md                   # Database documentation
+├── Workflow.md                   # Workflow documentation
+├── CHANGELOG.md                  # Version history
+└── README.md                     # This file
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Setup Instructions
 
-### Premium Partners
+### Docker Setup (Recommended)
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd support-ticket-api
+   ```
+
+2. **Copy environment file**
+   ```bash
+   cp .env.example .env
+   ```
+
+3. **Configure environment** (optional - for OpenAI integration)
+   ```env
+   AI_PROVIDER=openai
+   OPENAI_API_KEY=your-api-key-here
+   ```
+
+4. **Start Docker containers**
+   ```bash
+   docker-compose up -d
+   ```
+
+5. **Access the application**
+   - API: http://localhost:3000
+   - Swagger UI: http://localhost:3000/api/documentation
+   - PHPDoc: http://localhost:3000/php-document
+   - Health Check: http://localhost:3000/api/health
+
+### Local Development Setup
+
+1. **Prerequisites**
+   - PHP 8.2+
+   - Composer
+   - Node.js & npm
+   - SQLite
+
+2. **Clone and install dependencies**
+   ```bash
+   git clone <repository-url>
+   cd support-ticket-api
+   composer install
+   npm install
+   ```
+
+3. **Environment setup**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+
+4. **Database setup**
+   ```bash
+   touch database/database.sqlite
+   php artisan migrate
+   ```
+
+5. **Generate documentation**
+   ```bash
+   # Swagger documentation
+   php artisan l5-swagger:generate
+   
+   # PHPDoc documentation (download phpDocumentor first)
+   mkdir -p tools
+   wget -O tools/phpDocumentor.phar https://phpdoc.org/phpDocumentor.phar
+   php tools/phpDocumentor.phar -d app -t public/php-document
+   ```
+
+6. **Start the development server**
+   ```bash
+   # Option 1: Simple server
+   php artisan serve
+   
+   # Option 2: Full development with queue worker (recommended)
+   composer dev
+   ```
+
+7. **Access the application**
+   - API: http://localhost:8000
+   - Swagger UI: http://localhost:8000/api/documentation
+   - PHPDoc: http://localhost:8000/php-document
+   - Health Check: http://localhost:8000/api/health
+
+## API Documentation
+
+### Swagger UI
+
+Interactive API documentation is available at:
+- **Local**: http://localhost:8000/api/documentation
+- **Docker**: http://localhost:3000/api/documentation
+
+### PHPDoc
+
+Code documentation is available at:
+- **Local**: http://localhost:8000/php-document
+- **Docker**: http://localhost:3000/php-document
+
+## API Usage
+
+### Create a Ticket
+
+```bash
+curl -X POST http://localhost:8000/api/tickets \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Cannot login to my account",
+    "description": "I have been trying to login for the past hour but keep getting an error message."
+  }'
+```
+
+**Response (201 Created)**:
+```json
+{
+  "success": true,
+  "message": "Ticket created successfully.",
+  "data": {
+    "id": 1,
+    "title": "Cannot login to my account",
+    "description": "I have been trying to login for the past hour...",
+    "status": "Open",
+    "status_message": "Open",
+    "created_at": "2026-02-07T12:00:00+00:00",
+    "updated_at": "2026-02-07T12:00:00+00:00"
+  }
+}
+```
+
+Note: AI-generated fields (category, sentiment, suggested_reply, urgency) are not included in the creation response as they are processed asynchronously.
+
+### Get a Ticket
+
+```bash
+curl http://localhost:8000/api/tickets/1
+```
+
+**Response (200 OK)** - After AI processing:
+```json
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "title": "Cannot login to my account",
+    "description": "I have been trying to login for the past hour...",
+    "status": "Open",
+    "status_message": "Open",
+    "category": "Technical Issue",
+    "sentiment": "Negative",
+    "suggested_reply": "We apologize for the inconvenience...",
+    "urgency": "High",
+    "created_at": "2026-02-07T12:00:00+00:00",
+    "updated_at": "2026-02-07T12:00:05+00:00"
+  }
+}
+```
+
+### Health Check
+
+```bash
+curl http://localhost:8000/api/health
+```
+
+**Response (200 OK)**:
+```json
+{
+  "success": true,
+  "data": {
+    "status": "healthy",
+    "checks": {
+      "database": true,
+      "cache": true
+    },
+    "timestamp": "2026-02-07T12:00:00+00:00"
+  }
+}
+```
+
+## AI Integration
+
+### Why Asynchronous Processing?
+
+The AI enrichment is processed **asynchronously** via queue jobs for several reasons:
+
+1. **Response Time**: Ticket creation returns immediately (< 100ms) instead of waiting for AI processing (2-5 seconds)
+2. **Reliability**: If AI service is temporarily unavailable, the ticket is still saved
+3. **Scalability**: Queue workers can be scaled independently based on load
+4. **User Experience**: Users get immediate confirmation that their ticket was received
+5. **Retry Mechanism**: Failed AI calls can be automatically retried without user intervention
+
+### Prompt Strategy
+
+The AI is configured as **"A Helpful Customer Support Agent"** with a structured prompt that:
+
+1. **Defines the Role**: The AI acts as a support agent, ensuring responses are professional and empathetic
+2. **Enforces JSON Output**: The prompt explicitly requires valid JSON output without markdown or extra text
+3. **Specifies Categories**: Pre-defined categories ensure consistent classification:
+   - Technical Issue
+   - Billing
+   - General Inquiry
+   - Feature Request
+   - Other
+
+4. **Sentiment Analysis**: Three-tier sentiment classification:
+   - Positive
+   - Neutral
+   - Negative
+
+5. **Urgency Derivation**: Based on sentiment and content:
+   - Low
+   - Medium
+   - High
+
+All prompts and parameters are configurable via `config/ai.php`, following the principle of keeping business logic out of services and jobs.
+
+### AI Providers
+
+#### OpenAI Service
+When `OPENAI_API_KEY` is configured, the system uses the OpenAI API:
+```env
+AI_PROVIDER=openai
+OPENAI_API_KEY=sk-your-api-key
+OPENAI_MODEL=gpt-3.5-turbo
+OPENAI_TEMPERATURE=0.3
+```
+
+#### Mock AI Service
+For development or when no API key is available, a mock service provides realistic responses:
+```env
+AI_PROVIDER=mock
+```
+
+The mock service:
+- Simulates realistic processing delays (1-3 seconds)
+- Uses keyword detection for category classification
+- Provides contextually appropriate responses
+- Returns valid JSON matching the expected schema
+
+## Architecture
+
+### Design Principles
+
+- **SOLID**: Single responsibility, dependency injection, interface segregation
+- **DRY**: Reusable traits, base classes, and services
+- **KISS**: Simple, focused components
+- **Repository Pattern**: Abstract database access
+- **Service Layer**: Encapsulate business logic
+
+### Key Patterns
+
+1. **Thin Controllers**: Controllers only handle HTTP concerns
+2. **Form Requests**: Validation before reaching controllers
+3. **API Resources**: Transform models to JSON responses
+4. **Job-Command Pattern**: Jobs delegate to commands for testability
+5. **Factory Pattern**: AI service selection based on configuration
+
+### Data Flow
+
+```
+Request → Middleware → Controller → FormRequest → Service → Repository → Model → Database
+                                         ↓
+                                    Queue Job → Command → AI Service
+```
+
+## Testing
+
+Run the test suite:
+```bash
+# All tests
+php artisan test
+
+# With coverage
+php artisan test --coverage
+
+# Specific test file
+php artisan test tests/Feature/TicketCreationTest.php
+```
+
+### Test Coverage
+
+- **TicketCreationTest**: Ticket creation validation and success cases
+- **AIFlowTest**: AI enrichment job and command testing
+- **TicketRetrievalTest**: Ticket retrieval and caching
+- **ReliabilityTest**: Rate limiting, failover logging, recovery
+
+## Code Quality
+
+```bash
+# Format code (Laravel Pint)
+composer pint
+
+# Check code standards (PHPCS)
+composer sniff
+
+# Fix code standards
+composer fix
+
+# Static analysis (Larastan)
+composer analyse
+
+# Syntax check
+composer lint
+
+# Run all checks
+composer pint && composer sniff && composer analyse && composer lint && php artisan test
+```
+
+## Configuration
+
+### Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `AI_PROVIDER` | AI service provider (openai/mock) | `mock` |
+| `OPENAI_API_KEY` | OpenAI API key | - |
+| `OPENAI_MODEL` | OpenAI model to use | `gpt-3.5-turbo` |
+| `OPENAI_TEMPERATURE` | Response creativity (0-1) | `0.3` |
+| `OPENAI_TIMEOUT` | API request timeout (seconds) | `30` |
+| `CACHE_STORE` | Cache driver | `database` |
+| `QUEUE_CONNECTION` | Queue driver | `database` |
+
+### AI Configuration
+
+All AI-related settings are in `config/ai.php`:
+- Provider selection
+- API credentials
+- Model parameters
+- System and user prompts
+- Category keywords (for mock service)
+
+## Troubleshooting
+
+### Swagger UI shows "Fetch error"
+1. Ensure documentation is generated: `php artisan l5-swagger:generate`
+2. Check that `storage/api-docs/api-docs.json` exists
+3. Clear config cache: `php artisan config:clear`
+
+### AI enrichment not working
+1. Check queue worker is running: `php artisan queue:work`
+2. Check failed jobs: `php artisan queue:failed`
+3. Verify AI configuration in `.env`
+
+### Tickets stuck in processing
+Run the reprocess command:
+```bash
+php artisan tickets:reprocess-stuck
+```
+
+### Failed tickets not saving
+Check the failed tickets log:
+```bash
+cat storage/logs/failed_tickets.log
+```
+
+Restore failed tickets:
+```bash
+php artisan tickets:restore-failed
+```
 
 ## Contributing
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. Follow conventional commits
+2. Run code quality checks before committing
+3. Write tests for new features
+4. Update documentation as needed
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

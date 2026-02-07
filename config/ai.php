@@ -14,7 +14,7 @@ return [
      |
      */
 
-    'provider' => env('AI_PROVIDER', 'openai'),
+    'provider' => env('AI_PROVIDER', 'mock'), // Options: 'openai', 'mock'
 
     'openai' => [
         'api_key' => env('OPENAI_API_KEY', ''),

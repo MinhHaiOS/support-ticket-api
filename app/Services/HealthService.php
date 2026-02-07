@@ -30,8 +30,7 @@ class HealthService extends BaseService
             DB::connection()->getPdo();
 
             return true;
-        }
-        catch (\Throwable $e) {
+        } catch (\Throwable $e) {
             return false;
         }
     }
@@ -45,8 +44,7 @@ class HealthService extends BaseService
             Cache::put('health_check', true, 1);
 
             return Cache::get('health_check') === true;
-        }
-        catch (\Throwable $e) {
+        } catch (\Throwable $e) {
             return false;
         }
     }

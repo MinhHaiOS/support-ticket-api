@@ -71,6 +71,23 @@
         "analyse": [
             "phpstan analyse"
         ],
+        "docs": [
+            "@php artisan l5-swagger:generate",
+            "@php tools/phpDocumentor.phar -d app -t public/php-document --title=\"Smart Support Ticket API\""
+        ],
+        "docs:swagger": [
+            "@php artisan l5-swagger:generate"
+        ],
+        "docs:phpdoc": [
+            "@php tools/phpDocumentor.phar -d app -t public/php-document --title=\"Smart Support Ticket API\""
+        ],
+        "check": [
+            "@pint",
+            "@sniff",
+            "@analyse",
+            "@lint",
+            "@test"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"

@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Jobs\EnrichTicketJob;
 use App\Models\Ticket;
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Command\Command as CommandAlias;
 
 class ReprocessStuckTicketsCommand extends Command
 {
@@ -24,7 +25,7 @@ class ReprocessStuckTicketsCommand extends Command
         if ($count === 0) {
             $this->info('No stuck tickets found.');
 
-            return Command::SUCCESS;
+            return CommandAlias::SUCCESS;
         }
 
         $this->info("Found {$count} stuck ticket(s). Dispatching enrichment jobs...");
@@ -36,6 +37,6 @@ class ReprocessStuckTicketsCommand extends Command
 
         $this->info('All enrichment jobs dispatched.');
 
-        return Command::SUCCESS;
+        return CommandAlias::SUCCESS;
     }
 }

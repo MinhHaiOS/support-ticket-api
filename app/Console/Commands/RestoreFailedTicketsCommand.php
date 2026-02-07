@@ -3,7 +3,9 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Support\Facades\File;
+use Symfony\Component\Console\Command\Command as CommandAlias;
 
 class RestoreFailedTicketsCommand extends Command
 {
@@ -11,6 +13,9 @@ class RestoreFailedTicketsCommand extends Command
 
     protected $description = 'Restore failed tickets from the failed_tickets log file.';
 
+    /**
+     * @throws FileNotFoundException
+     */
     public function handle(): int
     {
         $logPath = storage_path('logs/failed_tickets.log');
@@ -18,7 +23,7 @@ class RestoreFailedTicketsCommand extends Command
         if (! File::exists($logPath)) {
             $this->info('No failed_tickets.log found.');
 
-            return Command::SUCCESS;
+            return CommandAlias::SUCCESS;
         }
 
         // Rename log file to prevent race conditions
@@ -70,6 +75,6 @@ class RestoreFailedTicketsCommand extends Command
         // Let's delete it to keep clean.
         File::delete($processingLogPath);
 
-        return Command::SUCCESS;
+        return CommandAlias::SUCCESS;
     }
 }

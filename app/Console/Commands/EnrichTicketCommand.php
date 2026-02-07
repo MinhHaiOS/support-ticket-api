@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Services\TicketService;
 use Illuminate\Console\Command;
+use Symfony\Component\Console\Command\Command as CommandAlias;
 
 class EnrichTicketCommand extends Command
 {
@@ -22,11 +23,11 @@ class EnrichTicketCommand extends Command
         if ($success) {
             $this->info("Ticket #{$ticketId} enriched successfully.");
 
-            return Command::SUCCESS;
+            return CommandAlias::SUCCESS;
         }
 
         $this->error("Failed to enrich ticket #{$ticketId}. Check the failed_tickets log.");
 
-        return Command::FAILURE;
+        return CommandAlias::FAILURE;
     }
 }

@@ -2,10 +2,11 @@
 
 namespace App\Services;
 
+use App\Exceptions\TicketNotFoundException;
 use App\Models\Ticket;
 use App\Repositories\Contracts\TicketRepositoryInterface;
 use App\Services\AI\AIServiceInterface;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 class TicketService extends BaseService
@@ -44,14 +45,20 @@ class TicketService extends BaseService
     {
         $ticket = $this->ticketRepo->find($ticketId);
 
-        if (! $ticket || ! $ticket instanceof Ticket) {
+        if (! $ticket instanceof Ticket) {
             Log::channel('failed_tickets')->error('Ticket not found', ['id' => $ticketId]);
 
             return false;
         }
 
         try {
-            $analysis = $this->aiService->analyze($ticket);
+            // Pass only the necessary data to AI service (not the model directly)
+            $ticketData = [
+                'title' => $ticket->title,
+                'description' => $ticket->description,
+            ];
+
+            $analysis = $this->aiService->analyze($ticketData);
 
             return $this->ticketRepo->update($ticketId, [
                 'category' => $analysis['category'],
@@ -70,49 +77,19 @@ class TicketService extends BaseService
     }
 
     /**
-     * Get all tickets.
-     *
-     * @return Collection<int, Ticket>
-     */
-    public function getAllTickets(): Collection
-    {
-        /** @var Collection<int, Ticket> */
-        return $this->ticketRepo->all();
-    }
-
-    /**
-     * Get a ticket by ID.
-     */
-    public function getTicketById(int $id): ?Ticket
-    {
-        $ticket = $this->ticketRepo->find($id);
-
-        return $ticket instanceof Ticket ? $ticket : null;
-    }
-
-    /**
      * Get a ticket by ID or throw an exception.
      *
-     * @throws \App\Exceptions\TicketNotFoundException
      */
     public function getTicketOrFail(int $id): Ticket
     {
-        return \Illuminate\Support\Facades\Cache::remember("ticket.{$id}", 3600, function () use ($id) {
+        return Cache::remember("ticket.{$id}", 3600, function () use ($id) {
             $ticket = $this->ticketRepo->find($id);
 
             if (! $ticket instanceof Ticket) {
-                throw new \App\Exceptions\TicketNotFoundException("Ticket not found with ID: {$id}");
+                throw new TicketNotFoundException("Ticket not found with ID: {$id}");
             }
 
             return $ticket;
         });
-    }
-
-    /**
-     * Update a ticket's status.
-     */
-    public function updateStatus(int $id, string $status): bool
-    {
-        return $this->ticketRepo->update($id, ['status' => $status]);
     }
 }

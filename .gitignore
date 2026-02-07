@@ -26,3 +26,14 @@ task.md
 implementation_plan.md
 requirement.md
 rules.md
+
+# Generated documentation
+/.phpdoc/
+/public/php-document/
+/storage/api-docs/
+
+# Published vendor views
+/resources/views/vendor/
+
+# Development tools (download separately)
+/tools/

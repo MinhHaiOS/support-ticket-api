@@ -46,6 +46,7 @@ class TicketController extends Controller
      *
      * Creates a ticket and immediately processes it with AI to enrich
      * the ticket data with category, sentiment, and suggested reply.
+     * @throws \Throwable
      */
     #[OA\Post(
         path: '/api/tickets',

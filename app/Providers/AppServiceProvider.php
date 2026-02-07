@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Repositories\Contracts\TicketRepositoryInterface;
+use App\Repositories\Eloquent\TicketRepository;
+use App\Services\AI\AIManager;
+use App\Services\AI\AIServiceInterface;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -15,13 +19,13 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(
-            \App\Repositories\Contracts\TicketRepositoryInterface::class,
-            \App\Repositories\Eloquent\TicketRepository::class
+            TicketRepositoryInterface::class,
+            TicketRepository::class
         );
 
         $this->app->bind(
-            \App\Services\AI\AIServiceInterface::class,
-            \App\Services\AI\AIManager::class
+            AIServiceInterface::class,
+            AIManager::class
         );
     }
 
