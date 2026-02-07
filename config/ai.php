@@ -1,5 +1,8 @@
 <?php
 
+use App\Enums\TicketCategory;
+use App\Enums\TicketSentiment;
+
 return [
 
     /*
@@ -55,22 +58,21 @@ PROMPT,
      | Category Detection Keywords (for Mock AI)
      |--------------------------------------------------------------------------
      |
-     | Maps keywords to category values for detection.
-     | Keys must match TicketCategory enum values.
+     | Maps keywords to TicketCategory enum values for detection.
      |
      */
 
     'category_keywords' => [
-        'Technical Issue' => [
+        TicketCategory::TECHNICAL->value => [
             'error', 'bug', 'crash', 'not working', 'broken', 'issue', 'problem', 'fail',
         ],
-        'Billing' => [
+        TicketCategory::BILLING->value => [
             'invoice', 'payment', 'charge', 'refund', 'subscription', 'billing', 'price', 'cost',
         ],
-        'Feature Request' => [
+        TicketCategory::FEATURE->value => [
             'feature', 'suggest', 'would be nice', 'add', 'request', 'enhancement', 'improve',
         ],
-        'General Inquiry' => [
+        TicketCategory::GENERAL->value => [
             'how to', 'question', 'help', 'information', 'wondering', 'know',
         ],
     ],
@@ -79,16 +81,13 @@ PROMPT,
      |--------------------------------------------------------------------------
      | Sentiment Detection Keywords (for Mock AI)
      |--------------------------------------------------------------------------
-     |
-     | Keys must match TicketSentiment enum values.
-     |
      */
 
     'sentiment_keywords' => [
-        'Negative' => [
+        TicketSentiment::NEGATIVE->value => [
             'angry', 'frustrated', 'terrible', 'awful', 'worst', 'hate', 'unacceptable', 'disappointed',
         ],
-        'Positive' => [
+        TicketSentiment::POSITIVE->value => [
             'thanks', 'great', 'love', 'excellent', 'amazing', 'happy', 'pleased', 'wonderful',
         ],
     ],
@@ -113,16 +112,16 @@ PROMPT,
     'reply_templates' => [
         'greeting' => 'Thank you for contacting our support team regarding "{title}".',
         'empathy' => [
-            'Negative' => ' We sincerely apologize for any inconvenience.',
-            'Positive' => ' We appreciate your positive feedback!',
-            'Neutral' => '',
+            TicketSentiment::NEGATIVE->value => ' We sincerely apologize for any inconvenience.',
+            TicketSentiment::POSITIVE->value => ' We appreciate your positive feedback!',
+            TicketSentiment::NEUTRAL->value => '',
         ],
         'action' => [
-            'Technical Issue' => ' Our technical team is reviewing your issue.',
-            'Billing' => ' Our billing department will respond within 24 hours.',
-            'Feature Request' => " We've logged your suggestion for our product team.",
-            'General Inquiry' => " We'll get back to you with the information you need.",
-            'Other' => " We're looking into your request.",
+            TicketCategory::TECHNICAL->value => ' Our technical team is reviewing your issue.',
+            TicketCategory::BILLING->value => ' Our billing department will respond within 24 hours.',
+            TicketCategory::FEATURE->value => " We've logged your suggestion for our product team.",
+            TicketCategory::GENERAL->value => " We'll get back to you with the information you need.",
+            TicketCategory::OTHER->value => " We're looking into your request.",
         ],
         'closing' => ' Best regards, Support Team',
     ],
