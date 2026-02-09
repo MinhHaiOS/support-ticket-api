@@ -60,12 +60,19 @@ class TicketService extends BaseService
 
             $analysis = $this->aiService->analyze($ticketData);
 
-            return $this->ticketRepo->update($ticketId, [
+            $updated = $this->ticketRepo->update($ticketId, [
                 'category' => $analysis['category'],
                 'sentiment' => $analysis['sentiment'],
                 'urgency' => $analysis['urgency'],
                 'suggested_reply' => $analysis['suggested_reply'],
             ]);
+
+            // Invalidate cache after successful update
+            if ($updated) {
+                Cache::forget("ticket.{$ticketId}");
+            }
+
+            return $updated;
         } catch (\Throwable $e) {
             Log::channel('failed_tickets')->error('Failed to enrich ticket', [
                 'id' => $ticketId,
