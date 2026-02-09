@@ -481,6 +481,49 @@ Restore failed tickets:
 php artisan tickets:restore-failed
 ```
 
+## To Do
+
+The following improvements are planned for future releases:
+
+### High Priority
+
+- [ ] **Named Queue for AI Processing**: Change from `default` queue to a named queue like `ai-processing` for better job management and monitoring
+- [ ] **Spam Prevention**: Implement duplicate ticket detection to avoid spam (e.g., check for similar title/description within a time window)
+- [ ] **Circuit Breaker Pattern**: Implement circuit breaker for OpenAI API calls to prevent cascading failures when the AI service is down
+- [ ] **Input Sanitization**: Add `prepareForValidation()` method in StoreTicketRequest to sanitize inputs with `strip_tags()`
+
+### Medium Priority
+
+- [ ] **User Authentication**: Add user authentication and associate tickets with users (user_id foreign key)
+- [ ] **Ticket Listing**: Add `GET /api/v1/tickets` endpoint with pagination, filtering, and sorting
+- [ ] **Ticket Status Update**: Add `PATCH /api/v1/tickets/{id}` endpoint to update ticket status (Open → Resolved)
+- [ ] **Soft Deletes**: Implement soft deletes for tickets to maintain audit trail
+- [ ] **Job Retry Configuration**: Configure max tries and backoff strategy for EnrichTicketJob
+- [ ] **Request ID Propagation**: Ensure X-Request-ID is passed to queue jobs for end-to-end tracing
+
+### Low Priority
+
+- [ ] **Ticket Attachments**: Support file attachments for tickets
+- [ ] **Email Notifications**: Send email notifications when ticket status changes
+- [ ] **Webhook Support**: Add webhook notifications for ticket events
+- [ ] **API Rate Limiting by User/IP**: Implement more granular rate limiting per user or IP address
+- [ ] **Bulk Operations**: Support bulk ticket creation or status updates
+- [ ] **Search Functionality**: Add full-text search for tickets
+- [ ] **Dashboard Statistics**: Add endpoints for ticket statistics (count by status, category, sentiment)
+
+### Technical Debt
+
+- [ ] **Increase Test Coverage**: Add more edge case tests and integration tests
+- [ ] **Performance Optimization**: Add database query optimization and eager loading where needed
+- [ ] **API Versioning Strategy**: Document the deprecation policy for API versions
+- [ ] **Logging Improvements**: Add structured logging with more context for debugging
+
+### DevOps
+
+- [ ] **CI/CD Pipeline**: Set up GitHub Actions for automated testing and deployment
+- [ ] **Monitoring**: Add application performance monitoring (APM) integration
+- [ ] **Health Check Enhancements**: Add more detailed health checks (queue health, AI service health)
+
 ## Contributing
 
 1. Follow conventional commits
