@@ -17,10 +17,14 @@ use OpenApi\Attributes as OA;
  * @since 1.0.0
  */
 #[OA\Info(
-    version: '1.0.0',
+    version: '1.1.0',
     title: 'Smart Support Ticket API',
     description: 'A backend API for Smart Support Ticket System with AI Agent integration.
-    The AI agent automatically categorizes tickets, analyzes sentiment, and drafts suggested replies.',
+    The AI agent automatically categorizes tickets, analyzes sentiment, and drafts suggested replies.
+
+    ## API Versioning
+    All ticket-related endpoints are versioned using URL prefix (e.g., `/api/v1/tickets`).
+    The current version is **v1**. Health check endpoint remains unversioned.',
     contact: new OA\Contact(
         name: 'Support Team',
         email: 'support@example.com'

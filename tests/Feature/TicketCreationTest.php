@@ -20,7 +20,7 @@ class TicketCreationTest extends TestCase
             'description' => 'I have tried resetting my password but still cannot login.',
         ];
 
-        $response = $this->postJson('/api/tickets', $data);
+        $response = $this->postJson('/api/v1/tickets', $data);
 
         $response->assertStatus(201)
             ->assertJsonStructure([
@@ -46,7 +46,7 @@ class TicketCreationTest extends TestCase
 
     public function test_ticket_creation_fails_with_invalid_data(): void
     {
-        $response = $this->postJson('/api/tickets', [
+        $response = $this->postJson('/api/v1/tickets', [
             'title' => '',
             'description' => 'Short',
         ]);

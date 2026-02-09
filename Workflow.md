@@ -18,7 +18,7 @@ sequenceDiagram
     participant Cache as Cache Service
     participant Log as Failed Tickets Log
 
-    Client->>API: POST /api/tickets
+    Client->>API: POST /api/v1/tickets
     API->>Validation: Validate Request
     
     alt Validation Failed
@@ -86,7 +86,7 @@ sequenceDiagram
     participant Repo as Ticket Repository
     participant DB as Database
 
-    Client->>Middleware: GET /api/tickets/{id}
+    Client->>Middleware: GET /api/v1/tickets/{id}
     
     alt Rate Limit Exceeded
         Middleware-->>Client: 429 Too Many Requests

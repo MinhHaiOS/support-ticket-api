@@ -78,7 +78,6 @@ class TicketService extends BaseService
 
     /**
      * Get a ticket by ID or throw an exception.
-     *
      */
     public function getTicketOrFail(int $id): Ticket
     {

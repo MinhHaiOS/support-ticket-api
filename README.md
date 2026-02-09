@@ -215,10 +215,18 @@ Code documentation is available at:
 
 ## API Usage
 
+### API Versioning
+
+All ticket-related endpoints are versioned using URL prefixes:
+- **Current Version**: `v1`
+- **Base URL**: `/api/v1/`
+
+The health check endpoint (`/api/health`) remains unversioned as it's for system monitoring.
+
 ### Create a Ticket
 
 ```bash
-curl -X POST http://localhost:8000/api/tickets \
+curl -X POST http://localhost:8000/api/v1/tickets \
   -H "Content-Type: application/json" \
   -d '{
     "title": "Cannot login to my account",
@@ -248,7 +256,7 @@ Note: AI-generated fields (category, sentiment, suggested_reply, urgency) are no
 ### Get a Ticket
 
 ```bash
-curl http://localhost:8000/api/tickets/1
+curl http://localhost:8000/api/v1/tickets/1
 ```
 
 **Response (200 OK)** - After AI processing:

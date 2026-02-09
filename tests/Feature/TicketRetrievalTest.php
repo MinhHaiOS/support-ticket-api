@@ -14,7 +14,7 @@ class TicketRetrievalTest extends TestCase
     {
         $ticket = Ticket::factory()->create();
 
-        $response = $this->getJson("/api/tickets/{$ticket->id}");
+        $response = $this->getJson("/api/v1/tickets/{$ticket->id}");
 
         $response->assertStatus(200)
             ->assertJson([
@@ -29,7 +29,7 @@ class TicketRetrievalTest extends TestCase
 
     public function test_ticket_retrieval_returns_404_for_non_existent_id(): void
     {
-        $response = $this->getJson('/api/tickets/99999');
+        $response = $this->getJson('/api/v1/tickets/99999');
 
         $response->assertStatus(404)
             ->assertJson([
@@ -47,6 +47,6 @@ class TicketRetrievalTest extends TestCase
             ->with("ticket.{$ticket->id}", 3600, \Closure::class)
             ->andReturn($ticket);
 
-        $this->getJson("/api/tickets/{$ticket->id}");
+        $this->getJson("/api/v1/tickets/{$ticket->id}");
     }
 }

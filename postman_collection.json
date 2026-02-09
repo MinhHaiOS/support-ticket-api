@@ -28,7 +28,7 @@
 							"raw": "{\n    \"title\": \"Cannot login to my account\",\n    \"description\": \"I have been trying to login for the past hour but keep getting an error message saying my credentials are invalid.\"\n}"
 						},
 						"url": {
-							"raw": "{{base_url}}/api/tickets",
+							"raw": "{{base_url}}/api/v1/tickets",
 							"host": [
 								"{{base_url}}"
 							],
@@ -59,7 +59,7 @@
 									"raw": "{\n    \"title\": \"Cannot login to my account\",\n    \"description\": \"I have been trying to login for the past hour but keep getting an error message.\"\n}"
 								},
 								"url": {
-									"raw": "{{base_url}}/api/tickets",
+									"raw": "{{base_url}}/api/v1/tickets",
 									"host": [
 										"{{base_url}}"
 									],
@@ -99,7 +99,7 @@
 									"raw": "{\n    \"title\": \"\",\n    \"description\": \"\"\n}"
 								},
 								"url": {
-									"raw": "{{base_url}}/api/tickets",
+									"raw": "{{base_url}}/api/v1/tickets",
 									"host": [
 										"{{base_url}}"
 									],
@@ -133,7 +133,7 @@
 							}
 						],
 						"url": {
-							"raw": "{{base_url}}/api/tickets/1",
+							"raw": "{{base_url}}/api/v1/tickets/1",
 							"host": [
 								"{{base_url}}"
 							],
@@ -157,7 +157,7 @@
 									}
 								],
 								"url": {
-									"raw": "{{base_url}}/api/tickets/1",
+									"raw": "{{base_url}}/api/v1/tickets/1",
 									"host": [
 										"{{base_url}}"
 									],
@@ -190,7 +190,7 @@
 									}
 								],
 								"url": {
-									"raw": "{{base_url}}/api/tickets/1",
+									"raw": "{{base_url}}/api/v1/tickets/1",
 									"host": [
 										"{{base_url}}"
 									],
@@ -223,7 +223,7 @@
 									}
 								],
 								"url": {
-									"raw": "{{base_url}}/api/tickets/999",
+									"raw": "{{base_url}}/api/v1/tickets/999",
 									"host": [
 										"{{base_url}}"
 									],

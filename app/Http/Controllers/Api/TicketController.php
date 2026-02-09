@@ -46,10 +46,11 @@ class TicketController extends Controller
      *
      * Creates a ticket and immediately processes it with AI to enrich
      * the ticket data with category, sentiment, and suggested reply.
+     *
      * @throws \Throwable
      */
     #[OA\Post(
-        path: '/api/tickets',
+        path: '/api/v1/tickets',
         operationId: 'createTicket',
         summary: 'Create a new support ticket',
         description: 'Creates a new support ticket and processes it with AI to enrich the data.',
@@ -130,7 +131,7 @@ class TicketController extends Controller
      * Returns the ticket details including AI enrichment data if available.
      */
     #[OA\Get(
-        path: '/api/tickets/{id}',
+        path: '/api/v1/tickets/{id}',
         operationId: 'getTicket',
         summary: 'Get a ticket by ID',
         description: 'Retrieves a support ticket with its AI enrichment data.',

@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- API versioning: All ticket endpoints now use `/api/v1/` prefix for versioning
 - Documentation: Swagger/OpenAPI documentation with Swagger UI
 - Documentation: PHPDoc generation with phpDocumentor
 - Documentation: Database diagram (Mermaid)
@@ -18,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Documentation: Comprehensive README with setup instructions
 
 ### Changed
+- Updated API routes: `POST /api/tickets` → `POST /api/v1/tickets`
+- Updated API routes: `GET /api/tickets/{id}` → `GET /api/v1/tickets/{id}`
+- Health check endpoint (`/api/health`) remains unversioned for system monitoring
 - Updated .gitignore to exclude generated documentation and tools:
   - `.phpdoc/` - PHPDoc cache directory
   - `public/php-document/` - Generated PHPDoc HTML
